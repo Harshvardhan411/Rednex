@@ -54,7 +54,7 @@ const Addresses = () => {
 
   return (
     <div style={{ 
-      padding: '4rem 2rem', 
+      padding: '3rem clamp(1.25rem, 4vw, 2rem)', 
       minHeight: '100vh', 
       backgroundColor: '#f8fafc', 
       fontFamily: "'Plus Jakarta Sans', sans-serif" 
@@ -170,7 +170,7 @@ const Addresses = () => {
         )}
 
         {/* Address List */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '1.5rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '1.5rem' }}>
           {addresses.map(addr => (
             <div key={addr.id} style={{ 
               backgroundColor: 'white', 

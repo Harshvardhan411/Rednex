@@ -25,7 +25,7 @@ const AdminDashboard = () => {
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif", backgroundColor: '#f0fdf4' }}>
       
       {/* SIDEBAR */}
-      <aside style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
+      <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
         <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
           <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>MediCare Admin</h1>
           <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>Medicine Management</p>
@@ -50,7 +50,7 @@ const AdminDashboard = () => {
       </aside>
 
       {/* MAIN CONTENT */}
-      <main style={{ marginLeft: '260px', flex: 1, padding: '2rem' }}>
+      <main className="admin-main" style={{ marginLeft: '260px', flex: 1, padding: '1.5rem clamp(1.25rem, 4vw, 2rem)' }}>
         
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '2rem' }}>
@@ -68,7 +68,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* 1. Stats Grid */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <StatCard title="Today's Orders" value="48" subtext="+12% from yesterday" icon={<ShoppingCart />} bg="#eff6ff" color="#3b82f6" />
           <StatCard title="Total Revenue" value="₹45,678" subtext="+8.2% from yesterday" icon={<span>₹</span>} bg="#ecfdf5" color="#10b981" />
           <StatCard title="Low Stock Items" value="12" subtext="-3 from yesterday" icon={<span>!</span>} bg="#fff7ed" color="#ea580c" />
@@ -76,7 +76,7 @@ const AdminDashboard = () => {
         </div>
 
         {/* 2. Charts Section */}
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,2fr) minmax(0,1fr)', gap: '1.5rem', marginBottom: '2rem', alignItems: 'stretch' }}>
           
           {/* Sales Overview (Straight Line Area Chart) */}
           <div style={{ backgroundColor: 'white', padding: '1.5rem', borderRadius: '1rem', border: '1px solid #e2e8f0', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.05)' }}>

@@ -29,7 +29,7 @@ const Contact = () => {
   };
 
   return (
-    <div style={{ padding: '4rem 2rem', minHeight: '100vh', backgroundColor: '#f8fafc', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
+    <div style={{ padding: '3rem clamp(1.25rem, 4vw, 2rem)', minHeight: '100vh', backgroundColor: '#f8fafc', fontFamily: "'Plus Jakarta Sans', sans-serif" }}>
       
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         <div style={{ textAlign: 'center', marginBottom: '4rem' }}>

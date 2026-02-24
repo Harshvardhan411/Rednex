@@ -30,12 +30,12 @@ const Profile = () => {
       minHeight: '100vh', 
       backgroundColor: '#f8fafc', 
       fontFamily: "'Plus Jakarta Sans', sans-serif",
-      paddingBottom: '4rem'
+      padding: '0 0 4rem 0'
     }}>
       
       {/* 1. Header Banner (Updated to Light Green Gradient) */}
       <div style={{ 
-        height: '200px', 
+        height: '180px', 
         backgroundImage: 'linear-gradient(to right bottom, rgba(218, 241, 206, 1), rgb(218, 241, 206))',
         position: 'relative',
         borderBottom: '1px solid #e2e8f0'
@@ -43,11 +43,12 @@ const Profile = () => {
 
       {/* 2. Main Content Container */}
       <div style={{ 
-        maxWidth: '700px', // Reduced width slightly for better focus
-        margin: '-80px auto 0', // Pull up over the banner
-        padding: '0 1.5rem',
+        maxWidth: '700px',
+        margin: '-80px auto 0',
+        padding: '0 1.25rem',
         position: 'relative',
-        zIndex: 10
+        zIndex: 10,
+        boxSizing: 'border-box'
       }}>
         
         {/* Profile Card */}

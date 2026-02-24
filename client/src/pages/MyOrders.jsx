@@ -90,7 +90,7 @@ const MyOrders = () => {
 
   return (
     <div style={{ 
-      padding: '4rem 2rem', 
+      padding: '3rem clamp(1.25rem, 4vw, 2rem)', 
       minHeight: '100vh', 
       backgroundColor: '#f8fafc', 
       fontFamily: "'Plus Jakarta Sans', sans-serif" 
@@ -154,7 +154,8 @@ const MyOrders = () => {
                 backgroundColor: '#f8fafc', 
                 padding: '0.5rem', 
                 borderRadius: '0.5rem',
-                border: '1px solid #e2e8f0'
+                border: '1px solid #e2e8f0',
+                flexWrap: 'wrap'
               }}>
                 <input 
                   type="date" 

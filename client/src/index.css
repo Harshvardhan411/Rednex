@@ -7,6 +7,7 @@ body {
   background: linear-gradient(135deg, #DAF1CE 0%, #FFFFFF 100%); 
   background-attachment: fixed; 
   min-height: 100vh;
+  overflow-x: hidden; /* prevent unwanted horizontal scroll */
 }
 
 /* Animations & Utilities */
@@ -26,3 +27,17 @@ body {
 .category-card img { transition: transform 0.5s ease; width: 100%; height: 100%; object-fit: cover; }
 .category-card:hover img { transform: scale(1.05); }
 .category-overlay { background: linear-gradient(to top, rgba(0,0,0,0.8), transparent); position: absolute; bottom: 0; left: 0; right: 0; padding: 20px; color: white; }
+
+/* Admin layout responsiveness */
+@media (max-width: 768px) {
+  .admin-sidebar {
+    position: static !important;
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .admin-main {
+    margin-left: 0 !important;
+    padding: 1.5rem 1.25rem !important;
+  }
+}

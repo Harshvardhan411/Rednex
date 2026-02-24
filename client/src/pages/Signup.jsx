@@ -75,9 +75,8 @@ const Signup = () => {
 
   return (
     <div style={{ 
-      height: '100vh',
-      width: '100vw',
-      overflow: 'hidden', // Keeps the "no scroll" look
+      minHeight: '100vh',
+      width: '100%',
       backgroundColor: 'white', 
       display: 'flex', 
       flexDirection: 'column',
@@ -86,7 +85,7 @@ const Signup = () => {
     }}>
       
       {/* Top Left Logo */}
-      <div style={{ padding: '1.5rem 2rem', flexShrink: 0 }}>
+      <div style={{ padding: '1.25rem clamp(1.25rem, 5vw, 2rem)', flexShrink: 0 }}>
         <Link to="/" style={{ display: 'inline-flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
           <div style={{ width: '40px', height: '40px', backgroundColor: primaryColor, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '1.2rem' }}>R</div>
           <span style={{ fontSize: '1.5rem', fontWeight: '700', color: primaryColor }}>Rednex Pharma</span>
@@ -94,7 +93,7 @@ const Signup = () => {
       </div>
 
       {/* Centered Signup Card */}
-      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '1.5rem' }}>
         <div style={{ 
           width: '100%', 
           maxWidth: '400px', 

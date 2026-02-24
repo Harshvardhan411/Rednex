@@ -18,7 +18,7 @@ const Sidebar = ({ activePage }) => {
     { icon: <Truck size={20} />, label: "Delivery Status", path: '/admin/delivery' },
   ];
   return (
-    <aside style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
+    <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
       <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>MediCare Admin</h1>
         <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>Medicine Management</p>
@@ -66,7 +66,7 @@ const StockManagement = () => {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif", backgroundColor: '#f0fdf4' }}>
       <Sidebar activePage="Stock Management" />
-      <main style={{ marginLeft: '260px', flex: 1, padding: '2rem', maxWidth: '1600px' }}>
+      <main className="admin-main" style={{ marginLeft: '260px', flex: 1, padding: '1.5rem clamp(1.25rem, 4vw, 2rem)', maxWidth: '1600px' }}>
         
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '2rem' }}>
@@ -91,7 +91,7 @@ const StockManagement = () => {
         </div>
 
         {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <StatCard title="Total Items" value="8" icon={<Package />} bg="#eff6ff" color="#3b82f6" />
           <StatCard title="Low Stock" value="5" icon={<TrendingDown />} bg="#fff7ed" color="#f97316" />
           <StatCard title="Critical Items" value="2" icon={<AlertTriangle />} bg="#fef2f2" color="#ef4444" />
@@ -109,7 +109,7 @@ const StockManagement = () => {
         </div>
 
         {/* Inventory Table */}
-        <div style={{ backgroundColor: 'white', borderRadius: '1rem', border: '1px solid #e2e8f0', overflow: 'hidden' }}>
+        <div style={{ backgroundColor: 'white', borderRadius: '1rem', border: '1px solid #e2e8f0', overflowX: 'auto', overflowY: 'hidden' }}>
           <div style={{ padding: '1.5rem', borderBottom: '1px solid #f1f5f9' }}>
             <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#0f172a', margin: 0 }}>Inventory List</h3>
           </div>

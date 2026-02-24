@@ -15,7 +15,7 @@ const Sidebar = ({ activePage }) => {
     { icon: <Truck size={20} />, label: "Delivery Status", path: '/admin/delivery' },
   ];
   return (
-    <aside style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
+    <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
       <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>MediCare Admin</h1>
         <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>Medicine Management</p>
@@ -43,7 +43,7 @@ const MonthlyOrders = () => {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif", backgroundColor: '#f0fdf4' }}>
       <Sidebar activePage="Monthly Orders" />
-      <main style={{ marginLeft: '260px', flex: 1, padding: '2rem', maxWidth: '1600px' }}>
+      <main className="admin-main" style={{ marginLeft: '260px', flex: 1, padding: '1.5rem clamp(1.25rem, 4vw, 2rem)', maxWidth: '1600px' }}>
         
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '2rem' }}>
            <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
@@ -55,14 +55,14 @@ const MonthlyOrders = () => {
         <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#0f172a', margin: '0 0 0.5rem 0' }}>Monthly Orders</h1>
         <p style={{ color: '#64748b', marginBottom: '2rem' }}>February 2026 Performance</p>
 
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <StatCard title="Total Orders" value="1,547" subtext="+18.5% from last month" icon={<ShoppingCart />} bg="#eff6ff" color="#3b82f6" />
           <StatCard title="Total Revenue" value="₹245,670" subtext="+22.3% from last month" icon={<span>₹</span>} bg="#ecfdf5" color="#10b981" />
           <StatCard title="Avg Order Value" value="₹159" subtext="+3.2% from last month" icon={<LayoutDashboard />} bg="#f0fdf4" color="#16a34a" />
           <StatCard title="Days Active" value="10 / 28" subtext="Current month" icon={<Calendar />} bg="#fefce8" color="#ca8a04" />
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '1.5rem', marginBottom: '2rem' }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
           <div style={{ backgroundColor: 'white', padding: '1.5rem', borderRadius: '1rem', border: '1px solid #e2e8f0' }}>
             <h3 style={{ margin: '0 0 1.5rem 0', color: '#0f172a', fontWeight: 'bold' }}>Daily Orders Trend</h3>
             <LivelyLineChart color="#0B2B26" />

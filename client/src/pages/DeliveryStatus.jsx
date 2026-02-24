@@ -20,7 +20,7 @@ const Sidebar = ({ activePage }) => {
     { icon: <Truck size={20} />, label: "Delivery Status", path: '/admin/delivery' },
   ];
   return (
-    <aside style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
+    <aside className="admin-sidebar" style={{ width: '260px', backgroundColor: '#0B2B26', color: 'white', display: 'flex', flexDirection: 'column', position: 'fixed', height: '100vh', zIndex: 50 }}>
       <div style={{ padding: '2rem 1.5rem', borderBottom: '1px solid rgba(255,255,255,0.1)' }}>
         <h1 style={{ fontSize: '1.5rem', fontWeight: 'bold', margin: 0 }}>MediCare Admin</h1>
         <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>Medicine Management</p>
@@ -83,7 +83,7 @@ const DeliveryStatus = () => {
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif", backgroundColor: '#f0fdf4' }}>
       <Sidebar activePage="Delivery Status" />
-      <main style={{ marginLeft: '260px', flex: 1, padding: '2rem', maxWidth: '1600px' }}>
+      <main className="admin-main" style={{ marginLeft: '260px', flex: 1, padding: '2rem', maxWidth: '1600px' }}>
         
         {/* Header Profile */}
         <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '2rem' }}>

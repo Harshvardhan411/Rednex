@@ -11,7 +11,7 @@ const RednexAI = () => {
       justifyContent: 'center', 
       backgroundColor: 'white',
       fontFamily: "'Plus Jakarta Sans', sans-serif",
-      padding: '2rem',
+      padding: '2rem 1.5rem',
       textAlign: 'center'
     }}>
       

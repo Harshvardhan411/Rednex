@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { useNavigate } from 'react-router-dom';
@@ -12,6 +12,18 @@ const Checkout = () => {
 
   const [coupon, setCoupon] = useState('');
   const [selectedPayment, setSelectedPayment] = useState('upi');
+
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   // Calculations
   const itemTotal = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
@@ -29,25 +41,34 @@ const Checkout = () => {
   };
 
   return (
-    <div style={{ 
-      padding: '2rem 2rem 4rem 2rem', 
-      minHeight: '100vh', 
-      backgroundColor: '#f8fafc', 
-      fontFamily: "'Plus Jakarta Sans', sans-serif"
-    }}>
+    <div
+      style={{
+        padding: isMobile ? '1.5rem 1rem 3rem 1rem' : '2rem 2rem 4rem 2rem',
+        minHeight: '100vh',
+        backgroundColor: '#f8fafc',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        width: '100%',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+      }}
+    >
       
-      <div style={{ 
-        maxWidth: '1200px', 
-        margin: '0 auto', 
-        display: 'flex', 
-        flexDirection: 'row', 
-        gap: '2rem',
-        alignItems: 'flex-start',
-        flexWrap: 'wrap'
-      }}>
+      <div
+        style={{
+          maxWidth: isMobile ? '100%' : '1200px',
+          width: '100%',
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: '1.5rem',
+          alignItems: isMobile ? 'stretch' : 'flex-start',
+          flexWrap: isMobile ? 'nowrap' : 'wrap',
+          boxSizing: 'border-box',
+        }}
+      >
         
         {/* --- LEFT SIDE: Checkout Details --- */}
-        <div style={{ flex: 2, minWidth: '350px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+        <div style={{ flex: 2, minWidth: isMobile ? '100%' : '350px', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           
           {/* 1. Delivering To */}
           <div style={{ backgroundColor: 'white', borderRadius: '1rem', padding: '1.5rem', border: '1px solid #e2e8f0' }}>
@@ -95,7 +116,7 @@ const Checkout = () => {
             <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: THEME.primary, marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Tag size={20} /> Apply Coupon
             </h2>
-            <div style={{ display: 'flex', gap: '1rem' }}>
+            <div style={{ display: 'flex', gap: '1rem', flexDirection: isMobile ? 'column' : 'row' }}>
               <input 
                 type="text" 
                 placeholder="Enter Coupon Code" 
@@ -165,14 +186,15 @@ const Checkout = () => {
         {/* --- RIGHT SIDE: Bill Summary --- */}
         <div style={{ 
           flex: 1, 
-          minWidth: '300px',
+          minWidth: isMobile ? '100%' : '300px',
           backgroundColor: 'white', 
           borderRadius: '1rem', 
-          padding: '2rem',
+          padding: isMobile ? '1.5rem' : '2rem',
           border: '1px solid #e2e8f0',
-          position: 'sticky', 
-          top: '6rem',
-          height: 'fit-content'
+          position: isMobile ? 'static' : 'sticky', 
+          top: isMobile ? 'auto' : '6rem',
+          height: 'fit-content',
+          marginTop: isMobile ? '1.5rem' : 0
         }}>
           <h2 style={{ fontSize: '1.25rem', fontWeight: '700', color: '#334155', marginBottom: '1.5rem' }}>Bill Summary</h2>
           

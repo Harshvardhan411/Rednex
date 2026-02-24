@@ -58,7 +58,7 @@ const OrderMedicine = () => {
 
   return (
     <div style={{ 
-      padding: '1rem 2rem 4rem 2rem', 
+      padding: '1rem clamp(1rem, 4vw, 2rem) 4rem', 
       minHeight: '100vh', 
       backgroundColor: 'white' 
     }}>
@@ -133,7 +133,7 @@ const OrderMedicine = () => {
         maxWidth: '1200px', 
         margin: '0 auto', 
         display: 'grid', 
-        gridTemplateColumns: 'repeat(auto-fit, minmax(450px, 1fr))', 
+        gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', 
         gap: '2rem' 
       }}>
         
@@ -310,6 +310,7 @@ const OrderMedicine = () => {
                   <img 
                     src={med.image} 
                     alt={med.name} 
+                    onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/180x150?text=No+Image'; }}
                     style={{ 
                       width: '100%', 
                       height: '100%', 

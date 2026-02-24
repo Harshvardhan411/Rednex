@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useCart } from '../context/CartContext';
 import { useNavigate } from 'react-router-dom'; // Import useNavigate
 import { Trash2, Plus, Minus } from 'lucide-react';
@@ -8,30 +8,53 @@ const Cart = () => {
   const { cart, removeFromCart, updateQuantity } = useCart();
   const navigate = useNavigate(); // Initialize hook
 
+  const [isMobile, setIsMobile] = useState(
+    typeof window !== 'undefined' ? window.innerWidth < 768 : false,
+  );
+
+  useEffect(() => {
+    const handleResize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
   // Calculate Total Price
   const totalAmount = cart.reduce((acc, item) => acc + item.price * item.qty, 0);
   const totalItems = cart.reduce((acc, item) => acc + item.qty, 0);
 
   return (
-    <div style={{ 
-      padding: '2rem 2rem 4rem 2rem', 
-      minHeight: '100vh', 
-      backgroundColor: '#f8fafc', 
-      fontFamily: "'Plus Jakarta Sans', sans-serif"
-    }}>
+    <div
+      style={{
+        padding: isMobile ? '1.5rem 1rem 3rem 1rem' : '2rem 2rem 4rem 2rem',
+        minHeight: '100vh',
+        backgroundColor: '#f8fafc',
+        fontFamily: "'Plus Jakarta Sans', sans-serif",
+        width: '100%',
+        boxSizing: 'border-box',
+        overflowX: 'hidden',
+      }}
+    >
       
-      <div style={{ 
-        maxWidth: '1200px', 
-        margin: '0 auto', 
-        display: 'flex', 
-        flexDirection: 'row', 
-        gap: '2rem',
-        alignItems: 'flex-start' 
-      }}>
+      <div
+        style={{
+          maxWidth: isMobile ? '100%' : '1200px',
+          width: '100%',
+          margin: '0 auto',
+          display: 'flex',
+          flexDirection: isMobile ? 'column' : 'row',
+          gap: '1.5rem',
+          alignItems: isMobile ? 'stretch' : 'flex-start',
+          flexWrap: isMobile ? 'nowrap' : 'wrap',
+          boxSizing: 'border-box',
+        }}
+      >
         
         {/* --- LEFT SIDE: Cart Items --- */}
         <div style={{ 
           flex: 2, 
+          minWidth: '300px',
           backgroundColor: 'white', 
           borderRadius: '1rem', 
           padding: '2rem',
@@ -63,13 +86,17 @@ const Cart = () => {
             // Cart Item List
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
               {cart.map(item => (
-                <div key={item.id} style={{ 
-                  display: 'flex', 
-                  alignItems: 'center', 
-                  gap: '1.5rem', 
-                  paddingBottom: '1.5rem',
-                  borderBottom: '1px solid #e2e8f0'
-                }}>
+                <div
+                  key={item.id}
+                  style={{
+                    display: 'flex',
+                    flexDirection: isMobile ? 'column' : 'row',
+                    alignItems: isMobile ? 'flex-start' : 'center',
+                    gap: '1.5rem',
+                    paddingBottom: '1.5rem',
+                    borderBottom: '1px solid #e2e8f0',
+                  }}
+                >
                   {/* Image */}
                   <div style={{ width: '100px', height: '80px', flexShrink: 0 }}>
                     <img src={item.image} alt={item.name} style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: '0.75rem', border: '1px solid #e2e8f0' }} />
@@ -82,7 +109,15 @@ const Cart = () => {
                   </div>
 
                   {/* Quantity & Remove */}
-                  <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '0.75rem' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: isMobile ? 'flex-start' : 'center',
+                      gap: '0.75rem',
+                      width: isMobile ? '100%' : 'auto',
+                    }}
+                  >
                     {/* Quantity Controls */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', border: '1px solid #e2e8f0', borderRadius: '9999px', padding: '0.25rem' }}>
                       <button onClick={() => updateQuantity(item.id, item.qty - 1)} style={{ border: 'none', background: 'transparent', cursor: 'pointer', padding: '4px', color: THEME.primary }}><Minus size={16} /></button>
@@ -105,13 +140,15 @@ const Cart = () => {
         {/* --- RIGHT SIDE: Cart Summary --- */}
         <div style={{ 
           flex: 1, 
+          minWidth: '280px',
           backgroundColor: 'white', 
           borderRadius: '1rem', 
-          padding: '2rem',
+          padding: isMobile ? '1.5rem' : '2rem',
           border: '1px solid #e2e8f0',
           boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.05)',
-          position: 'sticky', 
-          top: '7rem'
+          position: isMobile ? 'static' : 'sticky', 
+          top: isMobile ? 'auto' : '7rem',
+          marginTop: isMobile ? '1.5rem' : 0
         }}>
           <h2 style={{ 
             fontSize: '1.5rem', 

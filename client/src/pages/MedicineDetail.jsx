@@ -53,7 +53,7 @@ const MedicineDetail = () => {
 
   return (
     <div style={{ 
-      padding: '2rem', 
+      padding: '2rem clamp(1.25rem, 4vw, 2rem)', 
       minHeight: '100vh', 
       backgroundColor: 'white',
       fontFamily: "'Plus Jakarta Sans', sans-serif"
@@ -94,7 +94,7 @@ const MedicineDetail = () => {
         margin: '0 auto', 
         display: 'flex', 
         flexWrap: 'wrap', 
-        gap: '4rem', 
+        gap: '2.5rem', 
         alignItems: 'start' 
       }}>
         
@@ -103,6 +103,7 @@ const MedicineDetail = () => {
           <img 
             src={medicine.image} 
             alt={medicine.name} 
+            onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/600x400?text=No+Image'; }}
             style={{ 
               width: '100%', 
               borderRadius: '2rem', 
