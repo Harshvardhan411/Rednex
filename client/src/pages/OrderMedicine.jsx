@@ -67,14 +67,15 @@ const OrderMedicine = () => {
         .medicine-card {
           background-image: linear-gradient(to right bottom, rgba(218, 241, 206, 0.5), rgb(255, 255, 255));
           border-radius: 1.5rem;
-          padding: 2rem;
+          padding: 1.5rem;
           border: 1px solid transparent;
           font-family: 'Plus Jakarta Sans', sans-serif;
           transition: all 300ms cubic-bezier(0.4, 0, 0.2, 1);
           display: flex;
-          align-items: center;
+          flex-direction: column;
+          align-items: flex-start;
           justify-content: space-between;
-          gap: 1.5rem;
+          gap: 1.25rem;
           cursor: pointer;
           position: relative;
         }
@@ -83,6 +84,36 @@ const OrderMedicine = () => {
           transform: translateY(-8px);
           box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
           border-color: rgba(11, 43, 38, 0.1);
+        }
+
+        .medicine-card-image {
+          width: 100%;
+          max-width: 220px;
+          margin-left: auto;
+          margin-right: auto;
+        }
+
+        .medicine-card-image img {
+          width: 100%;
+          height: auto;
+          display: block;
+          border-radius: 1rem;
+          background-color: white;
+          box-shadow: 0 8px 16px rgba(0,0,0,0.05);
+          object-fit: cover;
+        }
+
+        @media (min-width: 768px) {
+          .medicine-card {
+            flex-direction: row;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 2rem;
+          }
+
+          .medicine-card-image {
+            max-width: 180px;
+          }
         }
 
         .qty-dropdown::-webkit-scrollbar {
@@ -96,7 +127,7 @@ const OrderMedicine = () => {
       
       <h1 style={{ 
         textAlign: 'center', 
-        fontSize: '3rem', 
+        fontSize: 'clamp(2rem, 4vw, 3rem)', 
         marginBottom: '1.5rem', 
         marginTop: '1rem', 
         color: 'rgb(11, 43, 38)', 
@@ -306,19 +337,11 @@ const OrderMedicine = () => {
                   </div>
                 </div>
 
-                <div style={{ width: '180px', height: '150px', flexShrink: 0 }}>
+                <div className="medicine-card-image">
                   <img 
                     src={med.image} 
                     alt={med.name} 
                     onError={(e) => { e.target.onerror = null; e.target.src = 'https://via.placeholder.com/180x150?text=No+Image'; }}
-                    style={{ 
-                      width: '100%', 
-                      height: '100%', 
-                      objectFit: 'cover', 
-                      borderRadius: '1rem',
-                      backgroundColor: 'white',
-                      boxShadow: '0 8px 16px rgba(0,0,0,0.05)'
-                    }} 
                   />
                 </div>
 
