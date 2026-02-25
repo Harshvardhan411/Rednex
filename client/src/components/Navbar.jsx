@@ -70,6 +70,16 @@ const Navbar = () => {
     gap: '0.5rem'
   };
 
+  // brand link should be able to shrink on small screens but never disappear
+  const brandLinkStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: '0.75rem',
+    textDecoration: 'none',
+    flex: '1 1 auto',
+    minWidth: 0 // allow flex child to shrink past its content
+  };
+
   const dropdownItemStyle = {
     padding: '0.75rem 1rem',
     display: 'flex',
@@ -104,8 +114,8 @@ const Navbar = () => {
     backdropFilter: isScrolled ? 'blur(8px)' : 'none',
     borderBottom: isScrolled ? '1px solid rgba(0,0,0,0.05)' : 'none',
     boxShadow: isScrolled ? '0 4px 6px -1px rgba(0, 0, 0, 0.05)' : 'none',
-    flexWrap: 'nowrap', // always keep items on one line
-    rowGap: 0
+    flexWrap: isMobile ? 'wrap' : 'nowrap', // allow wrapping on mobile so brand stays visible
+    rowGap: isMobile ? '0.5rem' : 0
   };
 
   const actionsWrapperStyle = {
@@ -114,14 +124,16 @@ const Navbar = () => {
     gap: isMobile ? '1.25rem' : '2.5rem',
     flexWrap: 'nowrap',
     justifyContent: isMobile ? 'flex-end' : 'flex-start',
-    width: 'auto'
+    width: 'auto',
+    flex: '0 0 auto',
+    marginTop: isMobile ? '0.5rem' : 0
   };
 
   const brandTextStyle = {
     fontSize: isMobile ? 'clamp(1.2rem, 5vw, 1.4rem)' : '1.5rem',
     fontWeight: 700,
     color: THEME.primary,
-    whiteSpace: 'nowrap'
+    whiteSpace: 'normal' // allow wrapping if needed on very small screens
   };
 
   return (
@@ -129,7 +141,7 @@ const Navbar = () => {
       ...navStyle
     }}>
       {/* Brand Logo */}
-      <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: '0.75rem', textDecoration: 'none' }}>
+      <Link to="/" style={brandLinkStyle}>
         <div style={{ width: '40px', height: '40px', backgroundColor: THEME.primary, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontWeight: 'bold', fontSize: '1.2rem' }}>R</div>
         <span style={brandTextStyle}>Rednex Pharma</span>
       </Link>
@@ -139,72 +151,71 @@ const Navbar = () => {
         
           {/* mobile-only hamburger */}
         {isMobile ? (
-          <div style={{ position: 'relative' }} ref={mobileMenuRef}>
-            <Menu size={24} color={THEME.primary} style={{ cursor: 'pointer' }} onClick={() => setMobileMenuOpen(!mobileMenuOpen)} />
-            {mobileMenuOpen && (
-              <div style={{
-                position: 'absolute',
-                top: 'calc(100% + 0.5rem)',
-                right: 0,
-                width: '220px',
-                backgroundColor: 'white',
-                borderRadius: '12px',
-                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
-                border: '1px solid #f1f5f9',
-                zIndex: 1000,
-                overflow: 'hidden'
-              }}>
-                <div
-                  style={dropdownItemStyle}
-                  onClick={() => { setMobileMenuOpen(false); navigate('/rednex-ai'); }}
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <Sparkles size={18} />
-                  RednexAI
-                </div>
-                <div
-                  style={dropdownItemStyle}
-                  onClick={() => { setMobileMenuOpen(false); navigate('/order-medicine'); }}
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  Products
-                </div>
-                <div
-                  style={dropdownItemStyle}
-                  onClick={() => { setMobileMenuOpen(false); navigate('/cart'); }}
-                  onMouseEnter={handleMouseEnter}
-                  onMouseLeave={handleMouseLeave}
-                >
-                  <ShoppingCart size={18} />
-                  Cart
-                  {cartCount > 0 && <span style={{ marginLeft: 'auto', background: THEME.primary, color: 'white', borderRadius: '50%', width: '18px', height: '18px', fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>}
-                </div>
-                {!isLoggedIn ? (
+          <>
+            {/* always show cart icon on mobile */}
+            <Link to="/cart" style={{ position: 'relative', color: THEME.primary, marginLeft: '1rem' }}>
+              <ShoppingCart size={24} />
+              {cartCount > 0 && <span style={{ position: 'absolute', top: -8, right: -8, background: THEME.primary, color: 'white', borderRadius: '50%', width: '18px', height: '18px', fontSize: '10px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>{cartCount}</span>}
+            </Link>
+
+            <div style={{ position: 'relative' }} ref={mobileMenuRef}>
+              <Menu size={24} color={THEME.primary} style={{ cursor: 'pointer' }} onClick={() => setMobileMenuOpen(!mobileMenuOpen)} />
+              {mobileMenuOpen && (
+                <div style={{
+                  position: 'absolute',
+                  top: 'calc(100% + 0.5rem)',
+                  right: 0,
+                  width: '220px',
+                  backgroundColor: 'white',
+                  borderRadius: '12px',
+                  boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1)',
+                  border: '1px solid #f1f5f9',
+                  zIndex: 1000,
+                  overflow: 'hidden'
+                }}>
                   <div
                     style={dropdownItemStyle}
-                    onClick={() => { setMobileMenuOpen(false); navigate('/login'); }}
+                    onClick={() => { setMobileMenuOpen(false); navigate('/rednex-ai'); }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
-                    <User size={18} />
-                    Login
+                    <Sparkles size={18} />
+                    RednexAI
                   </div>
-                ) : (
                   <div
                     style={dropdownItemStyle}
-                    onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                    onClick={() => { setMobileMenuOpen(false); navigate('/order-medicine'); }}
                     onMouseEnter={handleMouseEnter}
                     onMouseLeave={handleMouseLeave}
                   >
-                    <LogOut size={18} />
-                    Logout
+                    Products
                   </div>
-                )}
-              </div>
-            )}
-          </div>
+                  {/* cart removed from mobile dropdown */}
+                  {!isLoggedIn ? (
+                    <div
+                      style={dropdownItemStyle}
+                      onClick={() => { setMobileMenuOpen(false); navigate('/login'); }}
+                      onMouseEnter={handleMouseEnter}
+                      onMouseLeave={handleMouseLeave}
+                    >
+                      <User size={18} />
+                      Login
+                    </div>
+                  ) : (
+                    <div
+                      style={dropdownItemStyle}
+                      onClick={() => { handleLogout(); setMobileMenuOpen(false); }}
+                      onMouseEnter={handleMouseEnter}
+                      onMouseLeave={handleMouseLeave}
+                    >
+                      <LogOut size={18} />
+                      Logout
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          </>
         ) : (
           <>
             {/* RednexAI Link */}
