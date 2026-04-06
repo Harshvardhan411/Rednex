@@ -1,17 +1,45 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { 
   LayoutDashboard, ShoppingCart, Calendar, Package, 
-  History, CreditCard, Truck, LogOut, Search, Filter, Eye, CheckCircle 
+  History, CreditCard, Truck, LogOut, Search, Filter, Eye, CheckCircle, Loader 
 } from 'lucide-react';
 
 const TodayOrders = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  // --- NEW: State Variables ---
+  const [orders, setOrders] = useState([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [displayDate, setDisplayDate] = useState("");
+
   useEffect(() => {
     const isAdmin = localStorage.getItem('adminAuth');
-    if (!isAdmin) navigate('/admin-panel');
+    if (!isAdmin) {
+      navigate('/admin-panel');
+      return;
+    }
+
+    // --- NEW: Fetch Data from Flask ---
+    const fetchTodayOrders = async () => {
+      try {
+        const response = await fetch('http://localhost:3000/api/admin/orders/today');
+        if (response.ok) {
+          const data = await response.json();
+          setOrders(data.orders);
+          setDisplayDate(data.date); // Get formatted date from backend
+        } else {
+          console.error("Failed to fetch today's orders");
+        }
+      } catch (error) {
+        console.error("Error connecting to backend:", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    fetchTodayOrders();
   }, [navigate]);
 
   const handleLogout = () => {
@@ -19,59 +47,21 @@ const TodayOrders = () => {
     navigate('/admin-panel');
   };
 
-  const orders = [
-    {
-      id: 'ORD-045',
-      time: '09:15 AM',
-      customer: 'Rajesh Kumar',
-      phone: '+91 98765 43210',
-      address: '123 MG Road, Mumbai',
-      items: [
-        { name: 'Paracetamol 500mg', qty: 2, price: 100 },
-        { name: 'Vitamin D3', qty: 1, price: 350 }
-      ],
-      total: 450,
-      status: 'Pending',
-      payment: 'Online'
-    },
-    {
-      id: 'ORD-046',
-      time: '10:30 AM',
-      customer: 'Priya Sharma',
-      phone: '+91 87654 32109',
-      address: '456 Park Street, Delhi',
-      items: [
-        { name: 'Crocin Advance', qty: 3, price: 135 },
-        { name: 'Vicks Vaporub', qty: 1, price: 120 }
-      ],
-      total: 255,
-      status: 'Processing',
-      payment: 'COD'
-    },
-    {
-      id: 'ORD-047',
-      time: '11:45 AM',
-      customer: 'Amit Patel',
-      phone: '+91 76543 21098',
-      address: '789 Lane 5, Bangalore',
-      items: [
-        { name: 'Dolo 650', qty: 2, price: 60 },
-        { name: 'Cetrizine', qty: 1, price: 80 }
-      ],
-      total: 140,
-      status: 'Out for Delivery',
-      payment: 'Online'
-    }
-  ];
-
   const getStatusStyle = (status) => {
     switch (status) {
       case 'Pending': return { bg: '#ffedd5', color: '#ea580c' }; 
       case 'Processing': return { bg: '#dbeafe', color: '#2563eb' }; 
       case 'Out for Delivery': return { bg: '#f3e8ff', color: '#9333ea' }; 
+      case 'Delivered': return { bg: '#dcfce7', color: '#16a34a' }; 
       default: return { bg: '#f1f5f9', color: '#64748b' };
     }
   };
+
+  // --- NEW: Calculate Stats Dynamically ---
+  const totalOrders = orders.length;
+  const totalRevenue = orders.reduce((sum, order) => sum + order.total, 0);
+  const pendingCount = orders.filter(o => o.status === 'Pending').length;
+  const deliveredCount = orders.filter(o => o.status === 'Delivered').length;
 
   return (
     <div style={{ display: 'flex', minHeight: '100vh', fontFamily: "'Plus Jakarta Sans', sans-serif", backgroundColor: '#f0fdf4' }}>
@@ -83,7 +73,6 @@ const TodayOrders = () => {
           <p style={{ fontSize: '0.8rem', color: '#94a3b8', margin: 0 }}>Medicine Management</p>
         </div>
         
-        {/* --- FIXED NAVIGATION: Added missing onClick handlers --- */}
         <nav style={{ flex: 1, padding: '1.5rem 1rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
           <NavItem icon={<LayoutDashboard size={20} />} label="Dashboard" onClick={() => navigate('/admin/dashboard')} />
           <NavItem icon={<ShoppingCart size={20} />} label="Today's Orders" active />
@@ -116,14 +105,15 @@ const TodayOrders = () => {
 
         <div style={{ marginBottom: '2rem' }}>
           <h1 style={{ fontSize: '2rem', fontWeight: 'bold', color: '#0f172a', margin: '0 0 0.5rem 0' }}>Today's Orders</h1>
-          <p style={{ color: '#64748b', margin: 0 }}>Tuesday, February 10, 2026</p>
+          <p style={{ color: '#64748b', margin: 0 }}>{displayDate || "Loading date..."}</p>
         </div>
 
+        {/* Dynamic Stats Grid */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: '1.5rem', marginBottom: '2rem' }}>
-          <MiniStat title="Total Orders" value="5" />
-          <MiniStat title="Total Revenue" value="₹1340" />
-          <MiniStat title="Pending" value="1" />
-          <MiniStat title="Delivered" value="1" />
+          <MiniStat title="Total Orders" value={totalOrders} />
+          <MiniStat title="Total Revenue" value={`₹${totalRevenue}`} />
+          <MiniStat title="Pending" value={pendingCount} />
+          <MiniStat title="Delivered" value={deliveredCount} />
         </div>
 
         {/* Search & Filter */}
@@ -137,82 +127,94 @@ const TodayOrders = () => {
           </button>
         </div>
 
-        {/* Orders List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {orders.map(order => (
-            <div key={order.id} style={{ backgroundColor: '#fafffb', border: '1px solid #dcfce7', borderRadius: '1rem', padding: '1.5rem' }}>
-              
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
-                    <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#0f172a', margin: 0 }}>{order.id}</h3>
-                    <span style={{ fontSize: '0.9rem', color: '#64748b' }}>{order.time}</span>
-                  </div>
-                  <div style={{ marginTop: '0.75rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
-                    <div>
-                      <span style={{ fontSize: '0.85rem', color: '#64748b', display: 'block' }}>Customer</span>
-                      <span style={{ fontWeight: '600', color: '#1e293b' }}>{order.customer}</span>
-                      <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{order.phone}</div>
-                    </div>
-                    <div>
-                      <span style={{ fontSize: '0.85rem', color: '#64748b', display: 'block' }}>Delivery Address</span>
-                      <span style={{ color: '#334155' }}>{order.address}</span>
-                    </div>
-                  </div>
-                </div>
+        {/* Loading State or Orders List */}
+        {isLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '30vh' }}>
+            <Loader size={40} color="#0B2B26" style={{ animation: 'spin 1s linear infinite', marginBottom: '1rem' }} />
+            <p style={{ color: '#64748b', fontWeight: '500' }}>Fetching today's orders...</p>
+            <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : orders.length === 0 ? (
+          <div style={{ backgroundColor: 'white', padding: '3rem', borderRadius: '1rem', textAlign: 'center', color: '#64748b' }}>
+            <Package size={48} color="#cbd5e1" style={{ marginBottom: '1rem' }} />
+            <h3>No orders placed today yet.</h3>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {orders.map(order => (
+              <div key={order.id} style={{ backgroundColor: '#fafffb', border: '1px solid #dcfce7', borderRadius: '1rem', padding: '1.5rem' }}>
                 
-                <span style={{ 
-                  padding: '0.4rem 1rem', borderRadius: '9999px', fontSize: '0.9rem', fontWeight: '600',
-                  backgroundColor: getStatusStyle(order.status).bg, color: getStatusStyle(order.status).color
-                }}>
-                  {order.status}
-                </span>
-              </div>
-
-              <div style={{ borderTop: '1px solid #ecfdf5', borderBottom: '1px solid #ecfdf5', padding: '1rem 0', marginBottom: '1rem' }}>
-                <table style={{ width: '100%', borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ textAlign: 'left', fontSize: '0.9rem', color: '#0f172a' }}>
-                      <th style={{ paddingBottom: '0.5rem', fontWeight: '600' }}>Items:</th>
-                      <th style={{ paddingBottom: '0.5rem', textAlign: 'right' }}></th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {order.items.map((item, idx) => (
-                      <tr key={idx} style={{ fontSize: '0.95rem', color: '#475569' }}>
-                        <td style={{ padding: '0.25rem 0' }}>{item.name} x {item.qty}</td>
-                        <td style={{ padding: '0.25rem 0', textAlign: 'right' }}>₹{item.price}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '0.25rem' }}>
-                    <span style={{ fontWeight: '600', color: '#0f172a' }}>Total</span>
-                    <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: '#0f172a' }}>₹{order.total}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1.5rem' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
+                      <h3 style={{ fontSize: '1.25rem', fontWeight: 'bold', color: '#0f172a', margin: 0 }}>{order.id}</h3>
+                      <span style={{ fontSize: '0.9rem', color: '#64748b' }}>{order.time}</span>
+                    </div>
+                    <div style={{ marginTop: '0.75rem', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2rem' }}>
+                      <div>
+                        <span style={{ fontSize: '0.85rem', color: '#64748b', display: 'block' }}>Customer</span>
+                        <span style={{ fontWeight: '600', color: '#1e293b' }}>{order.customer}</span>
+                        <div style={{ fontSize: '0.85rem', color: '#64748b' }}>{order.phone}</div>
+                      </div>
+                      <div>
+                        <span style={{ fontSize: '0.85rem', color: '#64748b', display: 'block' }}>Delivery Address</span>
+                        <span style={{ color: '#334155' }}>{order.address}</span>
+                      </div>
+                    </div>
                   </div>
-                  <div style={{ fontSize: '0.9rem', color: '#64748b' }}>Payment: <span style={{ fontWeight: '600', color: '#0f172a' }}>{order.payment}</span></div>
+                  
+                  <span style={{ 
+                    padding: '0.4rem 1rem', borderRadius: '9999px', fontSize: '0.9rem', fontWeight: '600',
+                    backgroundColor: getStatusStyle(order.status).bg, color: getStatusStyle(order.status).color
+                  }}>
+                    {order.status}
+                  </span>
                 </div>
 
-                <div style={{ display: 'flex', gap: '1rem' }}>
-                  <button style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0', padding: '0.6rem 1.2rem', borderRadius: '0.5rem', fontWeight: '600', cursor: 'pointer' }}>
-                    <Eye size={18} /> View Details
-                  </button>
-                  {order.status === 'Pending' && (
-                    <button style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#0B2B26', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '0.5rem', fontWeight: '600', cursor: 'pointer' }}>
-                      <CheckCircle size={18} /> Process Order
+                <div style={{ borderTop: '1px solid #ecfdf5', borderBottom: '1px solid #ecfdf5', padding: '1rem 0', marginBottom: '1rem' }}>
+                  <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr style={{ textAlign: 'left', fontSize: '0.9rem', color: '#0f172a' }}>
+                        <th style={{ paddingBottom: '0.5rem', fontWeight: '600' }}>Items:</th>
+                        <th style={{ paddingBottom: '0.5rem', textAlign: 'right' }}></th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {order.items.map((item, idx) => (
+                        <tr key={idx} style={{ fontSize: '0.95rem', color: '#475569' }}>
+                          <td style={{ padding: '0.25rem 0' }}>{item.name} x {item.qty}</td>
+                          <td style={{ padding: '0.25rem 0', textAlign: 'right' }}>₹{item.price}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <div>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '2rem', marginBottom: '0.25rem' }}>
+                      <span style={{ fontWeight: '600', color: '#0f172a' }}>Total</span>
+                      <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: '#0f172a' }}>₹{order.total}</span>
+                    </div>
+                    <div style={{ fontSize: '0.9rem', color: '#64748b' }}>Payment: <span style={{ fontWeight: '600', color: '#0f172a' }}>{order.payment}</span></div>
+                  </div>
+
+                  <div style={{ display: 'flex', gap: '1rem' }}>
+                    <button style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#f0fdf4', color: '#166534', border: '1px solid #bbf7d0', padding: '0.6rem 1.2rem', borderRadius: '0.5rem', fontWeight: '600', cursor: 'pointer' }}>
+                      <Eye size={18} /> View Details
                     </button>
-                  )}
+                    {order.status === 'Pending' && (
+                      <button style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', backgroundColor: '#0B2B26', color: 'white', border: 'none', padding: '0.6rem 1.2rem', borderRadius: '0.5rem', fontWeight: '600', cursor: 'pointer' }}>
+                        <CheckCircle size={18} /> Process Order
+                      </button>
+                    )}
+                  </div>
                 </div>
+
               </div>
-
-            </div>
-          ))}
-        </div>
-
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );

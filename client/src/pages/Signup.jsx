@@ -11,17 +11,52 @@ const Signup = () => {
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState('');
-  const [contact, setContact] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
+  
+  // NEW: State to hold password validation error messages
+  const [passwordError, setPasswordError] = useState('');
+
+  const validatePassword = (pass) => {
+    if (pass.length < 8 || pass.length > 18) {
+      return "Password must be between 8 and 18 characters.";
+    }
+    if (!/[A-Z]/.test(pass)) {
+      return "Password must contain at least one uppercase letter.";
+    }
+    if (!/[a-z]/.test(pass)) {
+      return "Password must contain at least one lowercase letter.";
+    }
+    if (!/[!@#$%^&*(),.?":{}|<>]/.test(pass)) {
+      return "Password must contain at least one special symbol.";
+    }
+    if (!/\d/.test(pass)) {
+      return "Password must contain at least one digit.";
+    }
+    return ""; // Empty string means valid
+  };
 
   const handleSignup = (e) => {
     e.preventDefault();
+    
+    // NEW: Run validation before sending data
+    const errorMsg = validatePassword(password);
+    if (errorMsg) {
+      setPasswordError(errorMsg);
+      return; // Stop the signup process if validation fails
+    }
+
+    const cartId = Math.floor(Math.random() * 1000000); 
     // In a real app, you would send this data to your backend
-    console.log({ fullName, contact, email, password });
-    login(); // Log the user in immediately after signup
+    fetch('http://localhost:3000/api/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ fullName, email, password, cartId })
+    })
+    console.log({ fullName, email, password, cartId });
+    login();
     navigate('/');
   };
 
@@ -52,7 +87,9 @@ const Signup = () => {
   };
 
   const getBorderColor = (fieldName) => {
-    return focusedField === fieldName ? primaryColor : 'white';
+    // Make the border red if there is a password error and this is the password field
+    if (fieldName === 'password' && passwordError) return '#ef4444'; 
+    return focusedField === fieldName ? primaryColor : 'rgba(0,0,0,0.1)';
   };
 
   const loginLinkStyle = {
@@ -154,7 +191,10 @@ const Signup = () => {
                   type={showPassword ? "text" : "password"} 
                   required 
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    setPasswordError(''); // Clear error when user types
+                  }}
                   placeholder="••••••••"
                   style={{
                     ...baseInputStyle,
@@ -183,6 +223,13 @@ const Signup = () => {
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
               </div>
+              
+              {/* NEW: Error Message Display */}
+              {passwordError && (
+                <p style={{ color: '#ef4444', fontSize: '0.8rem', marginTop: '0.5rem', marginBottom: '0', fontWeight: '500' }}>
+                  {passwordError}
+                </p>
+              )}
             </div>
 
             {/* Sign Up Button */}

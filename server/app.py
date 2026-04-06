@@ -13,6 +13,7 @@ def create_app():
     db.init_app(app)
 
     migrate = Migrate(app, db)
+    bcrypt = Bcrypt(app)
 
     login_manager = LoginManager()
     login_manager.login_view = 'auth.login'
@@ -20,6 +21,6 @@ def create_app():
 
     from routes import add_routes
     from models import Users, Medicines, Orders, Addresses, Cart
-    add_routes(app)
+    add_routes(app,db,bcrypt)
     
     return app 

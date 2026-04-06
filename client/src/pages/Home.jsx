@@ -1,7 +1,11 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { ArrowRight, ShieldCheck, Truck, Sparkles, Search, ShoppingBag, Star, Smartphone, Activity } from 'lucide-react';
+import { 
+  ArrowRight, ShieldCheck, Truck, Sparkles, Search, 
+  ShoppingBag, Star, Activity, Pill, Droplet,
+  Lightbulb, RefreshCw, Target, Heart, Smile, Zap, Quote
+} from 'lucide-react';
 
 const Home = () => {
   const navigate = useNavigate();
@@ -11,6 +15,17 @@ const Home = () => {
     if (isLoggedIn) navigate('/order-medicine');
     else navigate('/signup');
   };
+
+  // Array for Core Values to map through easily
+  const coreValues = [
+    { name: 'Innovation', icon: <Lightbulb size={18} /> },
+    { name: 'Flexibility', icon: <RefreshCw size={18} /> },
+    { name: 'Honesty', icon: <ShieldCheck size={18} /> },
+    { name: 'Commitment', icon: <Target size={18} /> },
+    { name: 'Passion', icon: <Heart size={18} /> },
+    { name: 'Positivity', icon: <Smile size={18} /> },
+    { name: 'Swift Services', icon: <Zap size={18} /> }
+  ];
 
   return (
     <div className="home-wrapper">
@@ -122,7 +137,7 @@ const Home = () => {
         }
         .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 15px 25px rgba(11, 43, 38, 0.3); }
         
-        /* Glass Panel - Hides on Mobile via CSS */
+        /* Glass Panel */
         .glass-panel {
           background: rgba(255, 255, 255, 0.5);
           backdrop-filter: blur(20px);
@@ -130,11 +145,9 @@ const Home = () => {
           border-radius: 1.5rem; padding: 2rem;
           box-shadow: 0 20px 40px -10px rgba(0,0,0,0.1);
           min-width: 320px; 
-          display: none; /* Hidden by default */
+          display: none; 
         }
-        @media (min-width: 1024px) { 
-          .glass-panel { display: block; } /* Shows only on desktop */
-        }
+        @media (min-width: 1024px) { .glass-panel { display: block; } }
         
         .feature-row { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid rgba(0,0,0,0.05); }
         .feature-row:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
@@ -157,14 +170,14 @@ const Home = () => {
         .section-header h2 { font-size: clamp(1.8rem, 4vw, 2.5rem); font-weight: 800; color: #0b2b26; margin: 0 0 0.5rem 0; }
         .section-header p { color: #64748b; font-size: clamp(0.95rem, 2vw, 1.1rem); max-width: 600px; margin: 0 auto; }
         
-        .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 1rem; }
-        @media (min-width: 768px) { .cat-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); } }
+        .cat-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5rem; }
         
         .cat-card {
           background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);
           padding: 1.5rem 1rem; border-radius: 1rem; text-align: center;
           transition: all 0.3s ease; cursor: pointer; border: 1px solid white;
           box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+          flex: 1 1 200px; max-width: 250px; 
         }
         .cat-card:hover { transform: translateY(-5px); background: white; box-shadow: 0 10px 20px rgba(0,0,0,0.05); }
         .cat-icon {
@@ -183,32 +196,68 @@ const Home = () => {
           width: 40px; height: 40px; background: #0b2b26; color: white; border-radius: 50%;
           display: flex; align-items: center; justify-content: center; font-weight: 800; border: 4px solid #f8fafc;
         }
+
+        /* --- NEW: Vision & Values Section --- */
+        .vision-layout {
+          display: grid;
+          grid-template-columns: 1fr;
+          gap: 3rem;
+          margin-top: 2rem;
+        }
+        @media (min-width: 992px) {
+          .vision-layout { grid-template-columns: 1fr 1fr; align-items: stretch; }
+        }
+
+        .vision-card {
+          background: white;
+          padding: clamp(2rem, 4vw, 3rem);
+          border-radius: 1.5rem;
+          box-shadow: 0 20px 40px -10px rgba(0,0,0,0.05);
+          border: 1px solid rgba(0,0,0,0.05);
+          display: flex;
+          flex-direction: column;
+          justify-content: center;
+        }
+
+        .quote-block {
+          background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+          border-left: 4px solid #16a34a;
+          padding: 1.5rem;
+          border-radius: 0 1rem 1rem 0;
+          margin-top: 2rem;
+          position: relative;
+        }
+
+        .values-grid {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 1rem;
+          align-content: center;
+        }
+
+        .value-pill {
+          display: flex;
+          align-items: center;
+          gap: 0.75rem;
+          background: white;
+          color: #0b2b26;
+          padding: 0.85rem 1.5rem;
+          border-radius: 99px;
+          font-weight: 700;
+          font-size: 0.95rem;
+          transition: all 0.3s ease;
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+          cursor: default;
+        }
         
-        /* App Banner */
-        .app-banner {
-          background: linear-gradient(135deg, #0b2b26 0%, #115e59 100%);
-          border-radius: 1.5rem; padding: clamp(2rem, 5vw, 4rem); color: white;
-          display: flex; align-items: center; justify-content: space-between;
-          overflow: hidden; position: relative; box-shadow: 0 15px 30px rgba(11, 43, 38, 0.2);
-          text-align: center; flex-direction: column; gap: 2rem;
+        .value-pill:hover {
+          transform: translateY(-4px);
+          background: #0b2b26;
+          color: white;
+          border-color: #0b2b26;
+          box-shadow: 0 10px 20px rgba(11, 43, 38, 0.15);
         }
-        @media (min-width: 992px) { .app-banner { flex-direction: row; text-align: left; } }
-        .app-content { z-index: 2; max-width: 500px; }
-        .app-decor {
-          position: absolute; right: 5%; top: 50%; transform: translateY(-50%);
-          width: 300px; height: 300px; background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0) 70%); display: none;
-        }
-        @media (min-width: 992px) { .app-decor { display: block; } }
-        .store-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
-        @media (min-width: 992px) { .store-btns { justify-content: flex-start; } }
-        .store-btn {
-          padding: 0.8rem 1.5rem; border-radius: 8px; font-weight: bold; display: flex; align-items: center;
-          justify-content: center; gap: 0.5rem; cursor: pointer; flex: 1 1 auto; min-width: 140px; transition: all 0.2s;
-        }
-        .btn-light { background: white; color: #0b2b26; border: none; }
-        .btn-light:hover { transform: scale(1.05); }
-        .btn-outline { background: transparent; color: white; border: 1px solid white; }
-        .btn-outline:hover { background: rgba(255,255,255,0.1); }
       `}</style>
 
       {/* Background Container */}
@@ -218,6 +267,7 @@ const Home = () => {
         <div className="bg-shape shape-3"></div>
       </div>
 
+      {/* Hero Section */}
       <div className="container">
         <div className="hero animate-up">
           <div className="hero-content">
@@ -262,6 +312,7 @@ const Home = () => {
         </div>
       </div>
 
+      {/* Categories Section */}
       <div className="section">
         <div className="container">
           <div className="section-header">
@@ -270,12 +321,11 @@ const Home = () => {
           </div>
           <div className="cat-grid">
             {[
-              { name: 'Medicines', icon: <Activity size={28} /> }, 
-              { name: 'Supplements', icon: <Sparkles size={28} /> }, 
-              { name: 'Personal Care', icon: <ShoppingBag size={28} /> }, 
-              { name: 'Ayurveda', icon: <ShieldCheck size={28} /> }
+              { name: 'Tablets', icon: <Activity size={28} /> }, 
+              { name: 'Capsules', icon: <Pill size={28} /> }, 
+              { name: 'Syrups', icon: <Droplet size={28} /> }
             ].map((cat, i) => (
-              <div key={i} className="cat-card" onClick={() => navigate('/order-medicine')}>
+              <div key={i} className="cat-card" onClick={() => navigate('/order-medicine?type=' + cat.name.toLowerCase())}>
                 <div className="cat-icon">{cat.icon}</div>
                 <h4 style={{ margin: 0, color: '#0b2b26', fontSize: '1.05rem', fontWeight: '700' }}>{cat.name}</h4>
               </div>
@@ -284,6 +334,7 @@ const Home = () => {
         </div>
       </div>
 
+      {/* How it Works Section */}
       <div className="section" style={{ backgroundColor: 'rgba(255,255,255,0.4)', backdropFilter: 'blur(10px)' }}>
         <div className="container">
           <div className="section-header">
@@ -313,21 +364,51 @@ const Home = () => {
         </div>
       </div>
 
-      <div className="container" style={{ paddingBottom: '4rem', paddingTop: '2rem' }}>
-        <div className="app-banner">
-          <div className="app-decor"></div>
-          <div className="app-content">
-            <h2 style={{ fontSize: 'clamp(1.5rem, 4vw, 2.2rem)', fontWeight: '800', margin: '0 0 0.75rem 0' }}>Download the Rednex App</h2>
-            <p style={{ fontSize: 'clamp(0.9rem, 2vw, 1rem)', opacity: 0.9, marginBottom: '1.5rem', lineHeight: '1.5', margin: '0 0 1.5rem 0' }}>
-              Get an extra 10% off your first app order! Track deliveries in real-time, set medicine reminders, and consult AI on the go.
-            </p>
-            <div className="store-btns">
-              <button className="store-btn btn-light"><Smartphone size={20} /> App Store</button>
-              <button className="store-btn btn-outline"><Smartphone size={20} /> Google Play</button>
+      {/* --- NEW: Vision & Core Values Section --- */}
+      <div className="section">
+        <div className="container">
+          <div className="section-header" style={{ marginBottom: '1rem' }}>
+            <h2>Our Vision & Core Values</h2>
+            <p>The principles that drive us to build a healthier world.</p>
+          </div>
+          
+          <div className="vision-layout">
+            {/* Left Column: Vision & Mission */}
+            <div className="vision-card">
+              <h3 style={{ fontSize: '1.5rem', color: '#0b2b26', marginBottom: '1rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Activity color="#10b981" /> Our Vision
+              </h3>
+              <p style={{ color: '#475569', lineHeight: '1.8', margin: 0 }}>
+                Our vision is to ensure the highest standards of quality and assurance in the products manufactured at our facility. We are dedicated to delivering superior quality products without compromise and aim to establish a world-class manufacturing presence both in India and globally. Our goal is to evolve into a global healthcare organization that is propelled by our workforce, research initiatives, and technological advancements.
+              </p>
+
+              <div className="quote-block">
+                <Quote size={24} color="#16a34a" style={{ position: 'absolute', top: '-12px', left: '1rem', background: '#f8fafc', borderRadius: '50%', padding: '2px' }} />
+                <p style={{ color: '#0b2b26', fontWeight: '600', fontSize: '1.1rem', margin: 0, fontStyle: 'italic', lineHeight: '1.5' }}>
+                  "To enhance the quality of life globally by supporting individuals in maintaining their health through innovative pharmaceutical products."
+                </p>
+              </div>
+            </div>
+
+            {/* Right Column: Core Values Grid */}
+            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'center' }}>
+              <h3 style={{ fontSize: '1.5rem', color: '#0b2b26', marginBottom: '1.5rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                <Sparkles color="#10b981" /> Core Values
+              </h3>
+              <div className="values-grid">
+                {coreValues.map((value, idx) => (
+                  <div key={idx} className="value-pill">
+                    <span style={{ color: '#16a34a', display: 'flex' }}>{value.icon}</span>
+                    {value.name}
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         </div>
       </div>
+      {/* End Vision & Core Values */}
+
     </div>
   );
 };

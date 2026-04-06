@@ -17,6 +17,8 @@ import Profile from './pages/Profile';
 import MyOrders from './pages/MyOrders';
 import Addresses from './pages/Addresses';
 import Contact from './pages/Contact';
+import OrderDetails from './pages/OrderDetails';
+import Chatbot from './pages/Chatbot';
 
 // Admin Pages
 import AdminLogin from './pages/AdminLogin';
@@ -27,6 +29,7 @@ import StockManagement from './pages/StockManagement';
 import OrderHistory from './pages/OrderHistory';
 import PaymentTransactions from './pages/PaymentTransactions';
 import DeliveryStatus from './pages/DeliveryStatus';
+
 
 // Context
 import { CartProvider } from './context/CartContext';
@@ -75,6 +78,9 @@ const App = () => {
               <Route path="/my-orders" element={<MyOrders />} />
               <Route path="/addresses" element={<Addresses />} />
               <Route path="/contact" element={<Contact />} />
+              <Route path="/order/:orderId" element={<OrderDetails/>} />
+              <Route path="/chatbot" element={<Chatbot />} />
+    
 
               {/* Admin Routes */}
               <Route path="/admin-panel" element={<AdminLogin />} />
@@ -85,6 +91,7 @@ const App = () => {
               <Route path="/admin/history" element={<OrderHistory />} />
               <Route path="/admin/payments" element={<PaymentTransactions />} />
               <Route path="/admin/delivery" element={<DeliveryStatus />} />
+
             </Routes>
           </div>
 

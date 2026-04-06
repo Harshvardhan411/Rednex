@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { Eye, EyeOff } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react'; // Added AlertCircle icon
 import { THEME } from '../theme'; 
 
 const Login = () => {
@@ -16,11 +16,41 @@ const Login = () => {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [focusedField, setFocusedField] = useState(null);
+  
+  // NEW: State to manage UI error messages
+  const [loginError, setLoginError] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
 
   const handleLogin = (e) => {
     e.preventDefault();
-    login();
-    navigate(from, { replace: true });
+    setLoginError(''); // Clear any previous errors
+    setIsLoading(true);
+
+    fetch("http://localhost:3000/api/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    })
+    
+    .then(res => res.json())
+    .then(data => {
+      if (data.success) {
+        login(data.userid); // Pass userId to AuthContext
+        navigate(from, { replace: true });
+      } else {
+        // Trigger the error UI instead of an alert
+        setLoginError(data.message || "Invalid email or password.");
+      }
+    })
+    .catch(err => {
+      console.error("Login error:", err);
+      // Fallback error message for server issues
+      setLoginError("Unable to connect to the server. Please try again later.");
+    })
+    .finally(() => {
+      setIsLoading(false);
+    });
+    
   };
 
   const primaryColor = THEME?.primary || '#0f3433';
@@ -49,6 +79,8 @@ const Login = () => {
   };
 
   const getBorderColor = (fieldName) => {
+    // Make borders red if there is a login error
+    if (loginError) return '#ef4444'; 
     return focusedField === fieldName ? primaryColor : 'white';
   };
 
@@ -116,7 +148,10 @@ const Login = () => {
                 type="email" 
                 required 
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if(loginError) setLoginError(''); // Clear error when user types
+                }}
                 placeholder="you@example.com"
                 style={{
                   ...baseInputStyle,
@@ -135,7 +170,10 @@ const Login = () => {
                   type={showPassword ? "text" : "password"} 
                   required 
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value);
+                    if(loginError) setLoginError(''); // Clear error when user types
+                  }}
                   placeholder="••••••••"
                   style={{
                     ...baseInputStyle,
@@ -166,14 +204,35 @@ const Login = () => {
               </div>
             </div>
 
+            {/* NEW: Elegant Error Message Box */}
+            {loginError && (
+              <div style={{
+                display: 'flex',
+                alignItems: 'flex-start',
+                gap: '0.5rem',
+                backgroundColor: '#fef2f2',
+                border: '1px solid #fecaca',
+                padding: '0.75rem 1rem',
+                borderRadius: '0.5rem',
+                marginTop: '0.25rem',
+                animation: 'slideDown 0.3s ease-out forwards'
+              }}>
+                <AlertCircle size={18} color="#ef4444" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+                <p style={{ margin: 0, color: '#ef4444', fontSize: '0.85rem', fontWeight: '500', lineHeight: '1.4' }}>
+                  {loginError}
+                </p>
+              </div>
+            )}
+
             {/* Submit Button */}
             <button 
               type="submit" 
+              disabled={isLoading}
               className="btn-animate"
               style={{ 
                 width: '100%',
                 borderRadius: '9999px',
-                backgroundColor: 'rgb(11, 43, 38)',
+                backgroundColor: isLoading ? '#94a3b8' : 'rgb(11, 43, 38)',
                 padding: '1rem 2rem',
                 fontSize: '1.125rem',
                 lineHeight: '1.75rem',
@@ -184,15 +243,15 @@ const Login = () => {
                 borderWidth: '0',
                 borderStyle: 'solid',
                 borderColor: 'hsl(var(--border))',
-                cursor: 'pointer',
+                cursor: isLoading ? 'not-allowed' : 'pointer',
                 marginTop: '0.5rem',
                 marginBottom: '0'
               }}
             >
-              Sign In
+              {isLoading ? 'Signing in...' : 'Sign In'}
             </button>
 
-            {/* UPDATED: Forgot Password Text & Link */}
+            {/* Forgot Password Text & Link */}
             <p style={{ 
               textAlign: 'center', 
               marginTop: '1.5rem', 
@@ -211,7 +270,7 @@ const Login = () => {
           {/* Sign Up Link */}
           <p style={{ 
             textAlign: 'center', 
-            marginTop: '0.5rem', // Reduced margin between these two text blocks
+            marginTop: '0.5rem',
             color: textSecondary, 
             fontSize: '16px',
             fontFamily: "'Plus Jakarta Sans', sans-serif" 
@@ -224,6 +283,14 @@ const Login = () => {
 
         </div>
       </div>
+      
+      {/* CSS for the error message animation */}
+      <style>{`
+        @keyframes slideDown {
+          from { opacity: 0; transform: translateY(-10px); }
+          to { opacity: 1; transform: translateY(0); }
+        }
+      `}</style>
     </div>
   );
 };

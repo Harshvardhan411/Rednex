@@ -1,24 +1,38 @@
-import React, { createContext, useState, useContext } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-const AuthContext = createContext();
+const AuthContext = createContext(null);
 
 export const AuthProvider = ({ children }) => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
+  
+  // NEW: State to hold the logged-in user's ID
+  const [userId, setUserId] = useState(null);
 
-  const login = () => {
+  useEffect(() => {
+    // Check local storage on load
+    const storedUserId = localStorage.getItem('userId');
+    if (storedUserId) {
+      setIsLoggedIn(true);
+      setUserId(storedUserId);
+    }
+  }, []);
+
+  // UPDATED: Accept userId when logging in
+  const login = (id) => {
     setIsLoggedIn(true);
-    console.log("User logged in");
+    setUserId(id);
+    localStorage.setItem('userId', id); // Save it so it persists on refresh
   };
 
   const logout = () => {
     setIsLoggedIn(false);
-    console.log("User logged out");
+    setUserId(null);
+    localStorage.removeItem('userId');
   };
 
+  // UPDATED: Pass userId down in the value object
   return (
-    // The 'value' prop here is what useAuth() retrieves. 
-    // If this provider is missing in App.jsx, useAuth() returns undefined.
-    <AuthContext.Provider value={{ isLoggedIn, login, logout }}>
+    <AuthContext.Provider value={{ isLoggedIn, userId, login, logout }}>
       {children}
     </AuthContext.Provider>
   );

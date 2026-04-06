@@ -1,44 +1,47 @@
-import React, { useState } from 'react';
-import { Package, Calendar, ChevronRight, Filter, ShoppingBag, Search } from 'lucide-react';
+import React, { useState, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Package, Calendar, ChevronRight, Filter, ShoppingBag, Search, Loader } from 'lucide-react';
+import { useAuth } from '../context/AuthContext'; 
 import { THEME } from '../theme';
 
 const MyOrders = () => {
-  const [filterType, setFilterType] = useState('all'); // all, 30days, 3months, custom
+  const { userId } = useAuth(); 
+  
+  const [orders, setOrders] = useState([]); 
+  const [isLoading, setIsLoading] = useState(true); 
+  const navigate = useNavigate();
+  
+  const [filterType, setFilterType] = useState('all'); 
   const [customRange, setCustomRange] = useState({ start: '', end: '' });
-  const [activeCustomFilter, setActiveCustomFilter] = useState(null); // Stores the range ONLY after clicking search
+  const [activeCustomFilter, setActiveCustomFilter] = useState(null);
 
-  // Mock Order Data
-  const orders = [
-    {
-      id: 'ORD-2024-001',
-      date: '2024-02-10', // YYYY-MM-DD
-      status: 'Delivered',
-      total: 450,
-      items: ['Paracetamol 500mg', 'Vitamin C 1000mg']
-    },
-    {
-      id: 'ORD-2024-002',
-      date: '2024-01-25',
-      status: 'Delivered',
-      total: 1200,
-      items: ['Amoxicillin 250mg', 'Cough Syrup', 'Pain Relief Gel']
-    },
-    {
-      id: 'ORD-2023-12-15',
-      date: '2023-12-15',
-      status: 'Delivered',
-      total: 850,
-      items: ['Protein Powder', 'Multivitamins']
-    },
-    {
-      id: 'ORD-2023-10-05',
-      date: '2023-10-05',
-      status: 'Cancelled',
-      total: 300,
-      items: ['Bandages', 'Antiseptic Liquid']
-    },
-  ];
+  // --- FETCH ORDERS FROM FLASK ---
+  const fetchOrders = useCallback(async () => {
+    if (!userId) return;
+    setIsLoading(true);
+    
+    try {
+      // NOTE: Ensure this port (3000) matches your actual backend or proxy setup!
+      const response = await fetch(`http://localhost:3000/api/orders?userId=${userId}`);
+      
+      if (response.ok) {
+        const data = await response.json();
+        setOrders(data.orders || []);
+      } else {
+        console.error("Failed to load orders");
+      }
+    } catch (error) {
+      console.error('Error fetching orders:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [userId]);
 
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
+
+  // --- HANDLERS ---
   const handleCustomSearch = () => {
     if (customRange.start && customRange.end) {
       setActiveCustomFilter({ ...customRange });
@@ -51,6 +54,9 @@ const MyOrders = () => {
     const today = new Date();
     
     return orders.filter(order => {
+      // Safety check in case the date is missing
+      if (!order.date) return true; 
+
       const orderDate = new Date(order.date);
       
       if (filterType === '30days') {
@@ -68,22 +74,23 @@ const MyOrders = () => {
       if (filterType === 'custom' && activeCustomFilter) {
         const start = new Date(activeCustomFilter.start);
         const end = new Date(activeCustomFilter.end);
-        // Include the end date fully
         end.setHours(23, 59, 59, 999);
         return orderDate >= start && orderDate <= end;
       }
 
-      return true; // 'all' or 'custom' before search is clicked
+      return true; 
     });
   };
 
   const filteredOrders = getFilteredOrders();
 
   const getStatusColor = (status) => {
-    switch (status) {
-      case 'Delivered': return '#16a34a';
-      case 'Processing': return '#ea580c';
-      case 'Cancelled': return '#dc2626';
+    const s = status ? status.toLowerCase() : '';
+    switch (s) {
+      case 'delivered': return '#16a34a';
+      case 'processing': return '#ea580c';
+      case 'placed': return '#eab308';
+      case 'cancelled': return '#dc2626';
       default: return '#64748b';
     }
   };
@@ -171,7 +178,6 @@ const MyOrders = () => {
                   style={{ padding: '0.25rem', borderRadius: '4px', border: '1px solid #cbd5e1', outline: 'none', fontSize: '0.9rem' }}
                 />
                 
-                {/* SEARCH BUTTON */}
                 <button 
                   onClick={handleCustomSearch}
                   style={{
@@ -196,68 +202,99 @@ const MyOrders = () => {
         </div>
 
         {/* Orders List */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
-          {filteredOrders.length === 0 ? (
-            <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
-              <Package size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
-              <p>No orders found for the selected period.</p>
-            </div>
-          ) : (
-            filteredOrders.map(order => (
-              <div key={order.id} style={{ 
-                backgroundColor: 'white', 
-                borderRadius: '1rem', 
-                padding: '1.5rem',
-                border: '1px solid #e2e8f0',
-                transition: 'transform 0.2s',
-                cursor: 'pointer'
-              }}>
+        {isLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', padding: '4rem', color: '#64748b' }}>
+            <Loader size={40} style={{ animation: 'spin 1s linear infinite', marginBottom: '1rem', color: THEME.primary }} />
+            <p style={{ fontWeight: '500', fontSize: '1.1rem' }}>Loading your orders...</p>
+            <style>{`@keyframes spin { 100% { transform: rotate(360deg); } }`}</style>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+            {filteredOrders.length === 0 ? (
+              <div style={{ textAlign: 'center', padding: '4rem', color: '#94a3b8' }}>
+                <Package size={48} style={{ marginBottom: '1rem', opacity: 0.5 }} />
+                <p>No orders found for the selected period.</p>
+              </div>
+            ) : (
+              // FIX: Added 'index' to the map function
+              filteredOrders.map((order, index) => {
                 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
-                  <div style={{ display: 'flex', gap: '1rem' }}>
-                    <div style={{ backgroundColor: '#f1f5f9', padding: '0.75rem', borderRadius: '0.75rem', height: 'fit-content' }}>
-                      <Package size={24} color="#475569" />
-                    </div>
-                    <div>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#1e293b', margin: '0 0 0.25rem 0' }}>{order.id}</h3>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#64748b', fontSize: '0.9rem' }}>
-                        <Calendar size={14} /> {order.date}
+                // FIX: Dynamically detect the ID to prevent React "key" warnings
+                const actualOrderId = order.id || order.orderId || order.order_id || `ORD-${index}`;
+                const orderId = order.actualOrderId
+                
+                // Safely handle formatting the items array
+                let displayItems = "Details unavailable";
+                if (Array.isArray(order.items)) {
+                  displayItems = order.items.join(', ');
+                } else if (typeof order.items === 'string') {
+                  displayItems = order.items;
+                }
+
+                return (
+                  <div key={actualOrderId} style={{ 
+                    backgroundColor: 'white', 
+                    borderRadius: '1rem', 
+                    padding: '1.5rem',
+                    border: '1px solid #e2e8f0',
+                    transition: 'transform 0.2s',
+                    cursor: 'pointer'
+                  }}>
+                    
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '1rem' }}>
+                      <div style={{ display: 'flex', gap: '1rem' }}>
+                        <div style={{ backgroundColor: '#f1f5f9', padding: '0.75rem', borderRadius: '0.75rem', height: 'fit-content' }}>
+                          <Package size={24} color="#475569" />
+                        </div>
+                        <div>
+                          {/* Display the correct ID */}
+                          <h3 style={{ fontSize: '1.1rem', fontWeight: 'bold', color: '#1e293b', margin: '0 0 0.25rem 0' }}>
+                            {actualOrderId}
+                          </h3>
+                          <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: '#64748b', fontSize: '0.9rem' }}>
+                            <Calendar size={14} /> {order.date || 'Unknown Date'}
+                          </div>
+                        </div>
+                      </div>
+
+                      <div style={{ textAlign: 'right' }}>
+                         <span style={{ 
+                           display: 'inline-block', 
+                           padding: '0.25rem 0.75rem', 
+                           borderRadius: '9999px', 
+                           backgroundColor: `${getStatusColor(order.status)}15`, 
+                           color: getStatusColor(order.status),
+                           fontWeight: '700',
+                           fontSize: '0.85rem',
+                           marginBottom: '0.5rem',
+                           textTransform: 'capitalize'
+                         }}>
+                           {order.status || 'Pending'}
+                         </span>
+                         <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#0f172a' }}>
+                           ₹{order.total || 0}
+                         </div>
                       </div>
                     </div>
+
+                    <div style={{ borderTop: '1px solid #f1f5f9', margin: '1rem 0' }}></div>
+
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                      <p style={{ margin: 0, color: '#64748b', fontSize: '0.95rem', maxWidth: '75%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <span style={{ fontWeight: '600', color: '#334155' }}>Items: </span> 
+                        {/* Display safely formatted items */}
+                        {displayItems}
+                      </p>
+                      <button onClick={(e) => {e.stopPropagation(); navigate(`/order/${orderId}`);}} style={{ color: THEME.primary, background: 'none', border: 'none', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
+                        View Details <ChevronRight size={16} />
+                      </button>
+                    </div>
                   </div>
-
-                  <div style={{ textAlign: 'right' }}>
-                     <span style={{ 
-                       display: 'inline-block', 
-                       padding: '0.25rem 0.75rem', 
-                       borderRadius: '9999px', 
-                       backgroundColor: `${getStatusColor(order.status)}15`, 
-                       color: getStatusColor(order.status),
-                       fontWeight: '700',
-                       fontSize: '0.85rem',
-                       marginBottom: '0.5rem'
-                     }}>
-                       {order.status}
-                     </span>
-                     <div style={{ fontWeight: 'bold', fontSize: '1.2rem', color: '#0f172a' }}>₹{order.total}</div>
-                  </div>
-                </div>
-
-                <div style={{ borderTop: '1px solid #f1f5f9', margin: '1rem 0' }}></div>
-
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <p style={{ margin: 0, color: '#64748b', fontSize: '0.95rem' }}>
-                    <span style={{ fontWeight: '600', color: '#334155' }}>Items: </span> 
-                    {order.items.join(', ')}
-                  </p>
-                  <button style={{ color: THEME.primary, background: 'none', border: 'none', fontWeight: '600', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '0.25rem' }}>
-                    View Details <ChevronRight size={16} />
-                  </button>
-                </div>
-              </div>
-            ))
-          )}
-        </div>
+                );
+              })
+            )}
+          </div>
+        )}
       </div>
     </div>
   );
