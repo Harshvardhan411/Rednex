@@ -561,7 +561,7 @@ def add_routes(app,db,bcrypt):
     @app.route('/api/chatbot', methods=['POST'])
     def chatbot():
         # Make sure you have your API key set in your environment!
-        genai.configure(api_key="AIzaSyBwg4WQkBWPbXtp_17zMMswA4XHRk1wf3o")
+        genai.configure(api_key=" Enter your api key here ")
         
         data = request.get_json()
         userMesssage = data.get('message','').lower()
